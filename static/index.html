@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Work Scheduler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #6b7280;
+      --primary: #2f5496;
+      --primary-hover: #25477f;
+      --primary-soft: rgba(47, 84, 150, 0.08);
+      --border: #e5e7eb;
+      --success-bg: #ecfdf5;
+      --success-text: #047857;
+      --success-border: #a7f3d0;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+      --error-border: #fecaca;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(47, 84, 150, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    .field:last-of-type {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .row .field {
+      flex: 1;
+      min-width: 140px;
+      margin-bottom: 0;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      font: inherit;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.75rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: var(--bg);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone .icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.85;
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .dropzone .filename {
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    #fileInput {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.85rem 1.25rem;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn .spinner {
+      width: 1.1rem;
+      height: 1.1rem;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn.loading .spinner {
+      display: block;
+    }
+
+    .btn.loading .btn-text {
+      opacity: 0.9;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .status.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .status.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-secondary {
+      margin-top: 0.75rem;
+      background: var(--surface);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-soft);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .wrap {
+        padding: 1.5rem 1rem 2rem;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Work Scheduler</h1>
+      <p>Upload your constraints file and generate a monthly schedule — no terminal needed.</p>
+    </header>
+
+    <div class="card">
+      <div class="field">
+        <label for="fileInput">Constraints file</label>
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload Excel file">
+          <div class="icon" aria-hidden="true">📎</div>
+          <p>Drop your .xlsx here or click to browse</p>
+          <div class="filename hidden" id="fileLabel"></div>
+        </div>
+        <input type="file" id="fileInput" accept=".xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="month">Month</label>
+          <select id="month" name="month"></select>
+        </div>
+        <div class="field">
+          <label for="year">Year</label>
+          <input type="number" id="year" name="year" min="2000" max="2100" step="1" />
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="generateBtn" disabled>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-text">Generate Schedule</span>
+      </button>
+
+      <div class="status" id="status" role="status"></div>
+      <button type="button" class="btn btn-secondary hidden" id="downloadBtn">
+        Download Updated Schedule
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const monthEl = document.getElementById("month");
+      const yearEl = document.getElementById("year");
+      const fileInput = document.getElementById("fileInput");
+      const dropzone = document.getElementById("dropzone");
+      const fileLabel = document.getElementById("fileLabel");
+      const generateBtn = document.getElementById("generateBtn");
+      const statusEl = document.getElementById("status");
+      const downloadBtn = document.getElementById("downloadBtn");
+
+      let selectedFile = null;
+      let lastBlobUrl = null;
+      let lastResultBlob = null;
+
+      months.forEach((name, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i + 1);
+        opt.textContent = name;
+        monthEl.appendChild(opt);
+      });
+
+      const now = new Date();
+      monthEl.value = String(now.getMonth() + 1);
+      yearEl.value = String(now.getFullYear());
+
+      function setStatus(kind, message) {
+        statusEl.className = "status visible " + (kind || "");
+        statusEl.textContent = message || "";
+      }
+
+      function hideStatus() {
+        statusEl.className = "status";
+        statusEl.textContent = "";
+      }
+
+      function setFile(file) {
+        selectedFile = file;
+        if (file) {
+          fileLabel.textContent = file.name;
+          fileLabel.classList.remove("hidden");
+          generateBtn.disabled = false;
+        } else {
+          fileLabel.classList.add("hidden");
+          generateBtn.disabled = true;
+        }
+      }
+
+      dropzone.addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      dropzone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener("change", function () {
+        const f = fileInput.files && fileInput.files[0];
+        setFile(f || null);
+      });
+
+      ["dragenter", "dragover"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(function (ev) {
+        dropzone.addEventListener(ev, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("dragover");
+        });
+      });
+
+      dropzone.addEventListener("drop", function (e) {
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && /\.xlsx$/i.test(f.name)) {
+          setFile(f);
+        } else if (f && /\.xlsm$/i.test(f.name)) {
+          setFile(f);
+        } else if (f) {
+          setStatus("error", "Please drop an .xlsx or .xlsm file.");
+        }
+      });
+
+      function parseFilenameFromCD(header) {
+        if (!header) return null;
+        const m = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(header);
+        if (!m) return null;
+        let name = m[1].replace(/"/g, "").trim();
+        try {
+          name = decodeURIComponent(name);
+        } catch (_) {}
+        return name || null;
+      }
+
+      function triggerDownload(blob, filename) {
+        if (lastBlobUrl) {
+          URL.revokeObjectURL(lastBlobUrl);
+          lastBlobUrl = null;
+        }
+        lastResultBlob = blob;
+        lastBlobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = lastBlobUrl;
+        a.download = filename || "schedule.xlsx";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      downloadBtn.addEventListener("click", function () {
+        if (!lastResultBlob || !selectedFile) return;
+        triggerDownload(lastResultBlob, selectedFile.name);
+      });
+
+      generateBtn.addEventListener("click", function () {
+        if (!selectedFile) return;
+
+        hideStatus();
+        downloadBtn.classList.add("hidden");
+        generateBtn.classList.add("loading");
+        generateBtn.disabled = true;
+
+        const fd = new FormData();
+        fd.append("file", selectedFile);
+        fd.append("month", monthEl.value);
+        fd.append("year", yearEl.value);
+
+        fetch("/generate", {
+          method: "POST",
+          body: fd,
+        })
+          .then(async function (res) {
+            const ct = res.headers.get("content-type") || "";
+
+            if (!res.ok) {
+              let msg = "Something went wrong.";
+              try {
+                const j = await res.json();
+                if (j && j.error) msg = j.error;
+              } catch (_) {
+                try {
+                  msg = await res.text();
+                } catch (_) {}
+              }
+              throw new Error(msg);
+            }
+
+            if (ct.includes("application/json")) {
+              const j = await res.json();
+              throw new Error((j && j.error) || "Unexpected response.");
+            }
+
+            const cd = res.headers.get("content-disposition");
+            const fname = parseFilenameFromCD(cd) || selectedFile.name;
+            const blob = await res.blob();
+
+            setStatus("success", "✅ Schedule generated! Your file is ready to download.");
+            downloadBtn.classList.remove("hidden");
+            generateBtn.classList.remove("loading");
+            generateBtn.disabled = false;
+
+            triggerDownload(blob, fname);
+          })
+          .catch(function (err) {
+            setStatus("error", err.message || String(err));
+            generateBtn.classList.remove("loading");
+            generateBtn.disabled = !selectedFile;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

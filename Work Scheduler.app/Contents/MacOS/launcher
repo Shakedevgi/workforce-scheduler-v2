@@ -1,0 +1,9 @@
+#!/bin/bash
+# Opens Terminal and runs launch.sh so the user sees server logs.
+osascript <<'EOF'
+tell application "Terminal"
+	activate
+	do script "cd '/Users/shakedivgi/Projects/Work_Scheduler' && ./launch.sh"
+end tell
+EOF
+exit 0
